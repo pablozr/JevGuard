@@ -761,49 +761,43 @@ ordinary turn is reviewed normally.
 
 ## Roadmap
 
-Implemented so far: multi-rule reviews, the `SCOPE-CREEP`, `COMPLEXITY`, and
-`TEST-ADEQUACY` built-ins, the `jev-init` policy bootstrap, local review history with
-feedback and calibration (`jevguard report`, `jevguard feedback`), on-demand checks
-(`jevguard rules check`, `jevguard check` in CI, `jevguard doctor`), and the Claude
-Code plugin. Planned work:
+Implemented: multi-rule reviews with the `SCOPE-CREEP`, `COMPLEXITY`, and
+`TEST-ADEQUACY` built-ins; the `jev-init` policy bootstrap; local review history with
+feedback and calibration (`jevguard report`, `jevguard feedback`); on-demand checks
+(`jevguard rules check`, `jevguard check` in CI, `jevguard doctor`); the host-neutral
+CLI; and the OpenCode and Claude Code plugins. The review is observe by default, with
+`delivery: agent` and an opt-in `enforce` gate as the two bounded ways to hand a `FAIL`
+back to the agent. Feedback today covers repository-rule `FAIL`s only; built-ins and
+`WARN` are M3.
 
-```text
-V0.3  Remaining built-in semantic check: test adequacy        done
-V0.4  jev-init: evidence-based policy bootstrap               done
-V0.5  On-demand evidence and explanations                     partial (rules check)
-V0.6  Opt-in, bounded auto-remediation                        planned
-V0.7  Observe / enforce / remediate modes                     planned
-V0.8  Rule packs                                              planned
-V0.9  Local feedback and calibration                          done
-V1    Claude Code and Codex adapters                          Claude Code done, Codex planned
-```
+The work approved on 2026-11-27 improves what is already in use before opening another
+host:
 
-The auto-propose slice is implemented: after a review with a `FAIL`, an enabled
-configuration asks for a strategy in an isolated, deny-all child session, and never
-applies a change. The `V0.6` entry remains the
-future, unattended corrective loop; the proposer is a bounded, strategy-only step, not
-that loop.
+| Step | Goal | What changes for the user | Size |
+| --- | --- | --- | --- |
+| M1 | Tidy house | The SPEC, the README and the small debts match the code; `jevguard install` refuses an unsupported OpenCode version instead of writing it and failing on start. | P |
+| M2 | Understand and measure | Every `FAIL` shows the file, the line ranges and the category; `jevguard report` shows deliveries used (n of 3), blocks, acks and Jev calls. | M |
+| M3 | Complete calibration | Feedback and the report also cover built-ins and `WARN`, not only repository-rule `FAIL`s, and the report points at rules with many wrong verdicts and thresholds to revisit. | M |
+| M4 | A first review that works | `jevguard setup` ends with a visible test review, so a real PASS/FAIL appears in a minute or two. | P |
+| M5 | Codex (F2–F4) | F0–F1 already exist; this step adds F2–F4, so Codex turns are reviewed with the same contract as Claude Code, and `doctor --host codex` flags an unreliable hook. | G |
+| M6 | Rule packs (V0.8) | `extends:` with a pinned version and precedence over local rules; `DESTRUCTIVE-001` and `DEPENDENCY-001` join the measured benchmark. | G |
 
-Enforce is implemented ([ADR 0022](./docs/adr/0022-enforce-fail-via-stop-hook.md))
-behind the user's own opt-in: Claude Code only, opt-in in the user's
-`claude-code.yaml`, interactive sessions only, `error` rules from the user's allowlist
-(the pilot uses `SECRETS-001` and `DESTRUCTIVE-001`), one block per unit, an 8 s budget,
-never a built-in, coexisting with remediation delivery (`delivery: agent` included,
-neither suppressing the other), and `jevguard ack` as the
-user's per-unit override. The `Stop` hook applies the decision: it waits, at most the
-budget and never past its own allowance, for the review the worker records for the
-closing unit, and a review that does not settle,
-a dead worker and an unknown session all end the turn with no decision. Observe stays
-the default: with the section off, a review is exactly what it was before and the hook
-still writes nothing. See [configuration](./docs/configuration.md) for the two host
-markers that decide whether a session is interactive.
+Enforce is a pilot: it stays opt-in in the user's `claude-code.yaml`, off by default,
+with `SECRETS-001` and `DESTRUCTIVE-001` as the pilot allowlist. `DESTRUCTIVE-001` has
+no measured corpus rate yet; it is measured with the rule packs in M6. `jevguard ack`
+is the user's per-unit override. The `Stop` hook waits, at
+most its budget and never past its own allowance, for the review the worker records for
+the closing unit; a review that does not settle, a dead worker and an unknown session
+all end the turn with no decision. Observe stays the default: with the section off, a
+review is exactly what it was before and the hook still writes nothing.
 
-The `V0.4` `jev-init` skill is implemented: when no policy exists it bootstraps
-`.jev/rules.md` and `.jev/config.yaml` from the user's explicit constraints and
-strongly evidenced local conventions, records each rule's provenance, and writes both
-files only after validating the confirmed candidates.
-
-CI and pull-request policy review come after V1, using the same versioned rules.
+Out of the trail: the old V0.6 "apply the correction unsupervised" is dropped. The
+useful cycle (a fail, the agent fixes it, the next turn is reviewed) already exists
+with enforce and `delivery: agent`, and JevGuard never applies a change. A Breaking
+Change built-in is dropped too, because the `API-001` rule already covers a changed
+public interface. The OpenCode toast waits for the host to expose a TUI to a server
+plugin, team or organization policy in CI comes after the Codex work, and enforce on
+OpenCode needs a spike first. Pre-commit stays a manual recipe for now.
 
 ## Architecture
 
