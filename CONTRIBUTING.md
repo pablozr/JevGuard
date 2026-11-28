@@ -354,22 +354,35 @@ technology commitment, or non-obvious trade-off, propose an ADR with it.
 
 ## Releases
 
-The plugin is published from a built artifact, never from the sources. Bump the
-version in `packages/plugin/package.json`, then build and pack it:
+Every published package is built from its artifact, never from the sources. Bump the
+version where it lives:
+
+| Package | Version |
+| --- | --- |
+| `@pablozrrrr/jevguard` (OpenCode plugin) | `packages/plugin/package.json`, and the `JEVGUARD_PLUGIN_VERSION` pin in `packages/opencode-adapter/src/opencode-config/entry.ts` (a test keeps the two equal) |
+| `@pablozrrrr/jevguard-cli` | `packages/cli/package.json` |
+| `@pablozrrrr/jevguard-claude-code` | `packages/claude-code-plugin/artifact/package.json`, `artifact/plugin.json`, `artifact/npm-shrinkwrap.json` and `.claude-plugin/marketplace.json` |
+
+Each `*:publish:check` script builds the artifact and runs `npm publish --dry-run`, which
+prints the file list and the packed size. Compare both with the previous release before
+publishing: a host SDK that was accidentally bundled once turned 4 MB into 172 MB (0.3.0)
+and OpenCode's plugin activation window timed out.
 
 ```sh
-pnpm artifact:build
 pnpm artifact:publish:check
+pnpm cli-artifact:publish:check
+pnpm claude-artifact:publish:check
 ```
 
-`dist/package.json` carries a `build` object naming the commit the bundle came from
-and whether the tracked tree was clean. Check it against the commit being released
-(`git rev-parse HEAD`, `git status --porcelain --untracked-files=no`) before
+The plugin's `dist/package.json` carries a `build` object naming the commit the bundle
+came from and whether the tracked tree was clean. Check it against the commit being
+released (`git rev-parse HEAD`, `git status --porcelain --untracked-files=no`) before
 publishing: a tarball gives no sign of where its bundle came from, so a bundle older
 than the version it claims — built before a fix landed, or a stale local `file:`
 install loaded in place of the published package — looks exactly like a correct one.
 Untracked files never enter the bundle, so only tracked changes make the tree dirty.
-Publishing itself waits for the repository owner's approval.
+The CLI and Claude Code artifacts do not carry that stamp. Publishing itself waits for
+the repository owner's approval.
 
 ## Code style
 
