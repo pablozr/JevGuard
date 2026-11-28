@@ -325,7 +325,7 @@ npx @pablozrrrr/jevguard-cli install --host opencode --project
 
 The installer asks for confirmation, edits only the `plugins` array, and is
 idempotent. It writes the plugin pinned to the release the CLI was built with
-(`@pablozrrrr/jevguard@0.4.1`), so OpenCode resolves that version instead of `@latest`;
+(`@pablozrrrr/jevguard@0.5.0`), so OpenCode resolves that version instead of `@latest`;
 an entry that is unpinned or pins another version is rewritten in place, and a legacy
 `plugin` entry is updated there without being moved to `plugins`. It only edits a list
 of package strings or `{ "package": "..." }` objects; any other shape is left unchanged
@@ -338,7 +338,7 @@ binary; every command below runs through the CLI package, as
 The manual alternative is one entry in `opencode.json`:
 
 ```json
-{ "plugins": ["@pablozrrrr/jevguard@0.4.1"] }
+{ "plugins": ["@pablozrrrr/jevguard@0.5.0"] }
 ```
 
 OpenCode resolves the package from the npm registry or its cache and loads it on the
@@ -784,15 +784,15 @@ applies a change. The `V0.6` entry remains the
 future, unattended corrective loop; the proposer is a bounded, strategy-only step, not
 that loop.
 
-Enforce is accepted ([ADR 0022](./docs/adr/0022-enforce-fail-via-stop-hook.md)) and
-implemented behind the user's own opt-in: Claude Code only, opt-in in the user's
+Enforce is implemented ([ADR 0022](./docs/adr/0022-enforce-fail-via-stop-hook.md))
+behind the user's own opt-in: Claude Code only, opt-in in the user's
 `claude-code.yaml`, interactive sessions only, `error` rules from the user's allowlist
 (the pilot uses `SECRETS-001` and `DESTRUCTIVE-001`), one block per unit, an 8 s budget,
 never a built-in, coexisting with remediation delivery (`delivery: agent` included,
 neither suppressing the other), and `jevguard ack` as the
-user's per-unit override (that command is the remaining piece). The `Stop` hook now
-applies the decision: it waits, at most the budget and never past its own allowance, for
-the review the worker records for the closing unit, and a review that does not settle,
+user's per-unit override. The `Stop` hook applies the decision: it waits, at most the
+budget and never past its own allowance, for the review the worker records for the
+closing unit, and a review that does not settle,
 a dead worker and an unknown session all end the turn with no decision. Observe stays
 the default: with the section off, a review is exactly what it was before and the hook
 still writes nothing. See [configuration](./docs/configuration.md) for the two host

@@ -1,6 +1,8 @@
 # ADR 0023: A CI check mode judges an existing commit range
 
-Status: proposed — 2026-11-21 (issue #119).
+Status: accepted — 2026-11-21 (issue #119). Implemented in `jevguard check` with
+`--range`, `--json`, `--annotations`, `--strict` and the 50-commit `--last` cap;
+`--staged` stays out, as decision 8 says.
 
 ## Context
 
