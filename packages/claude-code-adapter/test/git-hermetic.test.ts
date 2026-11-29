@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -10,6 +10,7 @@ import {
   RUN_DIRECTORY_VARIABLE,
   runSupportDirectory,
 } from "../../../tools/test/hermetic-git";
+import { removeTempTree } from "../../../tools/test/temp";
 import { gitOutput, initRepository } from "./hook-world";
 
 /** The single-quoted form Git writes with `sq_quote` into `GIT_CONFIG_PARAMETERS`. */
@@ -39,7 +40,7 @@ describe("hermetic Git fixtures", () => {
   });
 
   afterEach(() => {
-    rmSync(base, { recursive: true, force: true });
+    removeTempTree(base);
   });
 
   /** A hook directory whose pre-commit leaves a marker file behind when it runs. */

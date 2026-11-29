@@ -6,13 +6,14 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { emptyHooksDirectory, hermeticGitEnv } from "../../../tools/test/hermetic-git";
+import { removeTempTree } from "../../../tools/test/temp";
+import { DEFAULT_SHELL_DIFF_LIMITS } from "../src/capture/shell-diff-limits";
 import { createNodeFileReader, removeTree, runGit } from "../src/capture/node-ports";
 import type {
   GitRunner,
@@ -70,6 +71,22 @@ export function initRepository(root: string): void {
 
 type Payload = Record<string, unknown>;
 
+/**
+ * The shell-diff limits a fixture uses when it is not testing a limit.
+ *
+ * The product defaults (`gitCallTimeoutMs` 2 s, `timeMs` 3 s) are wall-clock allowances
+ * for one unit on an idle machine. A fixture that resolves repositories while another
+ * suite runs can spend more than that on Git alone, and the meter then reports
+ * `SHELL_DIFF_LIMIT_EXCEEDED` instead of the cause the test is about: measured under two
+ * concurrent runs, the nested-repository test in `hardening.test.ts` failed that way.
+ * Only the wall-clock allowances move; every semantic limit stays the product default.
+ */
+export const LOADED_MACHINE_LIMITS: ShellDiffLimits = {
+  ...DEFAULT_SHELL_DIFF_LIMITS,
+  gitCallTimeoutMs: 60_000,
+  timeMs: 60_000,
+};
+
 /** A throwaway project, plugin-data directory and fake process environment. */
 export class HookWorld {
   readonly base = realpathSync.native(mkdtempSync(join(tmpdir(), "jevguard-hook-")));
@@ -87,7 +104,7 @@ export class HookWorld {
   };
   removePath: RemovePath = removeTree;
   gitRunner: GitRunner = runGit;
-  shellDiffLimits: ShellDiffLimits | undefined;
+  shellDiffLimits: ShellDiffLimits | undefined = LOADED_MACHINE_LIMITS;
   monotonicNow: () => number = () => performance.now();
   clock = new Date("2026-10-05T12:00:00.000Z");
   private toolCounter = 0;
@@ -254,7 +271,7 @@ export class HookWorld {
   }
 
   cleanup(): void {
-    rmSync(this.base, { recursive: true, force: true });
+    removeTempTree(this.base);
   }
 }
 

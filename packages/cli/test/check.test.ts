@@ -1,8 +1,9 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { removeTempTree } from "../../../tools/test/temp";
 import {
   aggregateReview,
   type JevEvaluationPort,
@@ -14,7 +15,7 @@ import {
   type PolicyLoader,
 } from "@jevguard/core";
 import { parsePolicyConfig } from "@jevguard/node-infra";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { parseCheckArguments } from "../src/check/arguments";
 import { executeCheck } from "../src/check/execute";
 import { createGitRangeReader } from "../src/check/git";
@@ -27,6 +28,14 @@ import type {
 } from "../src/check/types";
 import { checkExitCode, evaluateCheck } from "../src/check/verdict";
 import type { ReplayedCommit, ReplayCommitResult } from "../src/replay/types";
+
+/**
+ * The range reader tests fork real Git repositories, one commit per fixture step. A
+ * loaded runner takes longer than the default 5 s allowance for that alone; the tests
+ * failed on the timeout while every assertion was still green. Only the allowance
+ * moves: no product limit does.
+ */
+vi.setConfig({ testTimeout: 60_000 });
 
 const DIFF = [
   "diff --git a/src/a.ts b/src/a.ts",
@@ -513,7 +522,7 @@ describe("createGitRangeReader", () => {
   });
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    removeTempTree(directory);
   });
 
   async function git(args: readonly string[]): Promise<string> {
