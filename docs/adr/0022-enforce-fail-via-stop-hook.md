@@ -1,9 +1,11 @@
 # ADR 0022: Opt-in enforce returns a FAIL to the Claude Code agent
 
 Status: accepted — 2026-11-21 (issue #121). The owner decided the design on
-2026-11-21; the nine answers are recorded below. This record is still design only: no
-enforce code ships with it, and observe remains the only implemented mode
-([ADR 0006](0006-start-in-observe-mode.md)) until the implementation lands.
+2026-11-21; the owner decisions are recorded below. Implemented in the Claude Code
+plugin as an opt-in pilot: the `Stop` gate returns the `FAIL` to the agent,
+`jevguard ack` silences one unit, and the mode stays off until the user's own
+`claude-code.yaml` enables it. OpenCode stays observe-only. The pilot ships with
+`DESTRUCTIVE-001` still unmeasured; its rate is measured after the release.
 
 ## Context
 

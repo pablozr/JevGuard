@@ -32,7 +32,7 @@ export type PluginResolution =
 export interface PluginResolutionDependencies {
   /** `~/.cache/opencode/npm`, the directory the host installs package plugins into. */
   readonly cacheRoot: string;
-  /** The entry as written in `opencode.json`, e.g. `@pablozrrrr/jevguard@0.4.1`. */
+  /** The entry as written in `opencode.json`, e.g. `@pablozrrrr/jevguard@0.5.0`. */
   readonly spec: string;
   readonly fileSystem: PluginCacheFileSystem;
 }

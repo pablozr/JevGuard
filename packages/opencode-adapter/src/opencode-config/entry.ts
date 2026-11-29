@@ -7,7 +7,7 @@ export const JEVGUARD_PLUGIN_ENTRY = "@pablozrrrr/jevguard";
  * spec so OpenCode resolves that release instead of `@latest`; a test keeps it equal to
  * `packages/plugin/package.json`.
  */
-export const JEVGUARD_PLUGIN_VERSION = "0.4.1";
+export const JEVGUARD_PLUGIN_VERSION = "0.5.0";
 
 /** The entry written to `opencode.json`: the package name with its pinned version. */
 export const JEVGUARD_PLUGIN_SPEC = `${JEVGUARD_PLUGIN_ENTRY}@${JEVGUARD_PLUGIN_VERSION}`;
