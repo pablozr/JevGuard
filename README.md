@@ -19,7 +19,7 @@ your local deterministic gate to return `PASS`, `WARN`, or `FAIL`.
 | --- | --- | --- |
 | [OpenCode](https://opencode.ai) | `@pablozrrrr/jevguard` | Available, targets OpenCode `2.2.x` and `2.3.x` (`>=2.2.2 <2.4`) |
 | [Claude Code](https://claude.com/claude-code) | `@pablozrrrr/jevguard-claude-code` | Available through this repository's plugin marketplace |
-| Codex | — | Planned |
+| Codex | — | In development (F0–F1); reviews arrive in M5 |
 
 ## Quick start
 
@@ -99,10 +99,13 @@ coding agent.
 > `2.3.x` (minimum `2.2.2`, `>=2.2.2 <2.4`) through the V2 plugin API and evaluates every rule
 > block declared in `.jev/rules.md` plus the `SCOPE-CREEP`, `COMPLEXITY`, and
 > `TEST-ADEQUACY` built-ins.
-> Reviews are background and observe-only: they report results but never alter the
-> agent context or block a task. When remediation is enabled and a review has any
-> `FAIL`, the plugin asks for a proposal in an isolated, deny-all child session; the
-> proposal never edits code. See
+> Reviews are background and observe-only by default: they report results but never
+> alter the agent context or block a task. On Claude Code, the opt-in `enforce` pilot
+> (off by default in the user's `claude-code.yaml`) is the exception: it returns a
+> `FAIL` to the agent through the `Stop` hook, once per unit, until `jevguard ack`
+> silences that unit. When remediation is enabled and a review has any `FAIL`, the
+> plugin asks for a proposal in an isolated, deny-all child session; the proposal
+> never edits code. See
 > [OpenCode 2.2.x and 2.3.x limitations](#opencode-22x-and-23x-limitations).
 > On Claude Code and OpenCode, a user who opts in with `delivery: agent` in their own
 > `claude-code.yaml` or `opencode.yaml` gets at most one visible message per reviewed unit
@@ -696,7 +699,7 @@ workflow example and the `SCOPE-001` caveat.
 
 The current release implements the full local review path:
 
-- The OpenCode `2.2.x` V2 plugin loads.
+- The OpenCode `2.2.x` and `2.3.x` V2 plugin loads.
 - A completed assistant response is detected.
 - The direct parent user task and assistant-attributed diff are acquired.
 - Every `## <RULE-ID>` block in `.jev/rules.md` is parsed in source order. Each
@@ -741,8 +744,8 @@ The current release implements the full local review path:
 - The local gate maps each rule to `PASS`, `WARN`, or `FAIL`; a rule with no
   applicable scope is `SKIPPED`, and a rule that cannot be safely evaluated is
   `UNAVAILABLE`.
-- One structured log entry reports the turn (the `2.2.x` server plugin has no toast
-  channel). The log
+- One structured log entry reports the turn (the server plugin has no toast channel
+  on `2.2.x` or `2.3.x`). The log
   carries every entry's outcome, raw probability, or reason, including the built-in
   results and the synthetic review-level entry when there is one. The fixed result
   order is rules in source order, then `SCOPE-CREEP`, `COMPLEXITY`, and
