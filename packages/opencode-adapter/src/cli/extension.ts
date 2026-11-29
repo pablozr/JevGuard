@@ -19,6 +19,8 @@ import {
   describeInstallFailure,
   describeInstallInstalled,
   describeInstallUpdated,
+  describeInstallVersionUnconfirmed,
+  describeInstallVersionUnsupported,
 } from "./install-messages";
 import { pathContext } from "./path-context";
 
@@ -90,6 +92,20 @@ async function installOpenCode(
   context: HostCliContext,
   scope: HostInstallScope,
 ): Promise<HostInstallOutcome> {
+  // A registration this OpenCode cannot load is worse than no registration: it writes
+  // the file, prints success, and the host silently ignores the plugin. A version that
+  // cannot be read is only a warning, because the desktop app may not expose the
+  // binary on PATH; the plugin still loads there.
+  const detection = await detectOpenCode(context);
+
+  if (detection.status === "UNSUPPORTED") {
+    return {
+      status: "FAILED",
+      code: "VERSION_UNSUPPORTED",
+      lines: describeInstallVersionUnsupported(detection),
+    };
+  }
+
   const outcome = await install({
     ...pathContext(context),
     target: scope,
@@ -97,7 +113,15 @@ async function installOpenCode(
     fileSystem: createConfigFileSystem(context.files),
   });
 
-  return outcomeOf(outcome);
+  const result = outcomeOf(outcome);
+  const unconfirmed =
+    detection.status === "SUPPORTED" || result.status === "DECLINED"
+      ? []
+      : [describeInstallVersionUnconfirmed()];
+
+  return unconfirmed.length === 0
+    ? result
+    : { ...result, lines: [...result.lines, ...unconfirmed] };
 }
 
 /** The OpenCode side of the host-neutral CLI: plugin registration in `opencode.json`. */

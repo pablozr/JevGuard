@@ -332,7 +332,12 @@ idempotent. It writes the plugin pinned to the release the CLI was built with
 an entry that is unpinned or pins another version is rewritten in place, and a legacy
 `plugin` entry is updated there without being moved to `plugins`. It only edits a list
 of package strings or `{ "package": "..." }` objects; any other shape is left unchanged
-and the installer prints the manual snippet instead. `jevguard doctor` warns when the
+and the installer prints the manual snippet instead. Before it touches the file, the
+installer runs `opencode --version`: an OpenCode outside `>=2.2.2 <2.4` is refused with
+the range, the latest supported line and the pin command, and nothing is written. A
+version it cannot read, or a binary it cannot find, only adds a warning — the desktop
+app may not expose `opencode` on `PATH` — and the install goes ahead.
+`jevguard doctor` warns when the
 registered pin differs from the CLI's version, and checks that `opencode --version` is
 in the supported range `>=2.2.2 <2.4`. The plugin package no longer ships a `jevguard`
 binary; every command below runs through the CLI package, as

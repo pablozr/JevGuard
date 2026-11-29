@@ -1,3 +1,4 @@
+import type { HostDetection } from "@jevguard/node-infra";
 import { JEVGUARD_PLUGIN_SPEC } from "../opencode-config/entry";
 import type { InstallFailureReason, InstallTarget } from "../opencode-config/types";
 
@@ -17,6 +18,30 @@ export function describeInstallAlreadyInstalled(target: InstallTarget, path: str
 
 export function describeInstallAborted(path: string): string {
   return `Install cancelled. ${path} was not changed.`;
+}
+
+/**
+ * Why a registration was refused: the version that answered, the range JevGuard
+ * supports, the newest supported line and how to pin it. Closed codes and versions
+ * only, never file contents.
+ */
+export function describeInstallVersionUnsupported(detection: HostDetection): readonly string[] {
+  const version = detection.version ?? "unknown";
+  const latest =
+    detection.latestSupported === undefined
+      ? ""
+      : `, latest supported ${detection.latestSupported}`;
+  const pin = detection.pinCommand === undefined ? "" : ` Pin one with: ${detection.pinCommand}`;
+
+  return [
+    `OpenCode ${version} is not supported: JevGuard needs ${detection.supportedRange}${latest}. Nothing was changed.`,
+    `Upgrade OpenCode and run jevguard install again.${pin}`,
+  ];
+}
+
+/** The install went ahead without knowing which OpenCode will load it. */
+export function describeInstallVersionUnconfirmed(): string {
+  return "Could not confirm the OpenCode version; run `jevguard doctor` after restarting OpenCode.";
 }
 
 export function describeInstallFailure(reason: InstallFailureReason, path: string): string {

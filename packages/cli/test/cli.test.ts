@@ -486,6 +486,7 @@ describe("runCli dispatch", () => {
   test.each([
     ["DECLINED", "ABORTED"],
     ["FAILED", "NOT_A_TTY"],
+    ["FAILED", "VERSION_UNSUPPORTED"],
   ] as const)("sends a %s install outcome to stderr with exit 1", async (status, code) => {
     const { io, dependencies } = harness();
     dependencies.installOutcome = { status, code, lines: ["first line", "second line"] };

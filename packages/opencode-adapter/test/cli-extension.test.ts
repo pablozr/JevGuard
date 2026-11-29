@@ -262,6 +262,39 @@ describe("OpenCode CLI extension install", () => {
     expect(outcome.lines.join("\n")).toContain(PLUGIN);
     expect(files.writes).toEqual([]);
   });
+
+  test("refuses an unsupported OpenCode version before touching the file", async () => {
+    const files = new FakeFiles();
+    const before = registered("other");
+    files.store.set(PROJECT_PATH, before);
+
+    const outcome = await extension.install(
+      contextOf({ files, processes: new FakeProcesses(exited("2.1.0\n")) }),
+      "project",
+    );
+
+    expect(outcome).toMatchObject({ status: "FAILED", code: "VERSION_UNSUPPORTED" });
+    expect(outcome.lines.join("\n")).toContain("OpenCode 2.1.0 is not supported");
+    expect(outcome.lines.join("\n")).toContain("Nothing was changed");
+    expect(files.writes).toEqual([]);
+    expect(files.store.get(PROJECT_PATH)).toBe(before);
+  });
+
+  test.each([
+    { label: "the binary is absent", result: { kind: "NOT_FOUND" } },
+    { label: "the version cannot be read", result: exited("not a version\n") },
+  ])("installs with a warning when %s", async ({ result }) => {
+    const files = new FakeFiles();
+
+    const outcome = await extension.install(
+      contextOf({ files, processes: new FakeProcesses(result as ProcessResult) }),
+      "global",
+    );
+
+    expect(outcome).toMatchObject({ status: "CHANGED", code: "INSTALLED" });
+    expect(outcome.lines.join("\n")).toContain("Could not confirm the OpenCode version");
+    expect(files.writes).toHaveLength(1);
+  });
 });
 
 describe("OpenCode CLI extension doctor", () => {
