@@ -476,7 +476,11 @@ supported host, `delivery: agent`, and an optional starter policy. It prints the
 asks before each change. `--host opencode` or `--host claude-code` narrows the hosts and
 `--project` installs at project scope. The OpenCode entry is written pinned to the
 plugin version the CLI was built with (`@pablozrrrr/jevguard@<version>`); a registered
-entry with another pin is re-pinned by the install step.
+entry with another pin is re-pinned by the install step. The install step runs
+`opencode --version` first: an OpenCode outside `>=2.2.2 <2.4` is refused with
+`VERSION_UNSUPPORTED`, naming the range, the latest supported line and the pin command,
+and no file is written; a version that cannot be read, or a binary that is not on
+`PATH`, installs with a warning to run `jevguard doctor` after restarting OpenCode.
 
 - API key: if none is found (OS credential store or the `TYPESAFE_API_KEY` override),
   setup runs the same hidden prompt as `jevguard login`. Without a terminal it cannot
