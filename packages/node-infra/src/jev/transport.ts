@@ -14,7 +14,12 @@ import type {
   JevRuleEvaluationResult,
   JevRuleRequest,
 } from "@jevguard/core";
-import { COMPLEXITY_ANSWER, SCOPE_CREEP_ANSWER, TEST_ADEQUACY_ANSWER } from "@jevguard/core";
+import {
+  COMPLEXITY_ANSWER,
+  isRecord,
+  SCOPE_CREEP_ANSWER,
+  TEST_ADEQUACY_ANSWER,
+} from "@jevguard/core";
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import {
   JEV_MODEL,
@@ -342,10 +347,6 @@ function readAnswer(answers: Record<string, unknown>, key: string): JevBuiltInAn
 
 function isProbability(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function ruleFailed(reason: JevFailureReason): JevRuleEvaluationResult {

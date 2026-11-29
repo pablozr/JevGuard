@@ -105,6 +105,7 @@ export { DEFAULT_GATE_CONFIG } from "./gate/defaults";
 export { evaluateGate } from "./gate/evaluate-gate";
 export { isProbability } from "./gate/probability";
 export type { GateConfigResult, GateEvaluation, GateUnavailable } from "./gate/types";
+export { isRecord, type UnknownRecord } from "./json/is-record";
 export type {
   ConfigParseFailureReason,
   ConfigParseResult,

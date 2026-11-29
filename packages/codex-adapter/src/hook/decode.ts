@@ -1,3 +1,4 @@
+import { isRecord } from "./is-record";
 import type { CodexDecodeFailure, CodexTurnEvent } from "./types";
 
 /**
@@ -37,10 +38,6 @@ type KnownEventName = (typeof EVENT_NAMES)[number];
 
 function isKnownEventName(value: unknown): value is KnownEventName {
   return typeof value === "string" && (EVENT_NAMES as readonly string[]).includes(value);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function nonEmptyString(record: Record<string, unknown>, field: string): string | null {

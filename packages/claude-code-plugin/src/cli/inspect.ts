@@ -1,4 +1,5 @@
 import type { HostCliContext, HostInstallInspection, HostInstallScope } from "@jevguard/node-infra";
+import { isRecord } from "@jevguard/node-infra";
 import { CLAUDE_COMMAND, CLAUDE_LIST_TIMEOUT_MS, MARKETPLACE_NAME, PLUGIN_ID } from "./constants";
 import type { ClaudePluginScope } from "./types";
 
@@ -19,10 +20,6 @@ function parseJsonArray(output: string): readonly unknown[] | null {
   } catch {
     return null;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 async function listJson(

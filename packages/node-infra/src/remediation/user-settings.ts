@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { isRecord } from "@jevguard/core";
 import { parsePolicyConfig } from "../policy";
 import { createNodeProjectProbe, isInsideProject, orNullWhenMissing } from "./containment";
 import type {
@@ -39,10 +40,7 @@ export function hasOnlyUserConfigSections(value: JsonRecord): boolean {
   return Object.keys(value).every((key) => USER_CONFIG_SECTIONS.includes(key));
 }
 
-/** `true` for a plain object: not `null`, not an array. */
-export function isRecord(value: unknown): value is JsonRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+export { isRecord };
 
 function modelOf(value: unknown, rules: RemediationUserSettingsRules): string | null | undefined {
   if (value === undefined) return null;

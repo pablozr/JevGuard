@@ -1,4 +1,5 @@
 import { isAbsolute, relative, resolve } from "node:path";
+import { isRecord } from "@jevguard/core";
 
 /** Built-in tools that write files; `apply_patch` is the host alias of `patch`. */
 const WRITE_TOOLS: ReadonlySet<string> = new Set([
@@ -55,8 +56,4 @@ function stringField(input: Record<string, unknown>, key: string): string | null
   const value = input[key];
 
   return typeof value === "string" && value.trim() !== "" ? value : null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

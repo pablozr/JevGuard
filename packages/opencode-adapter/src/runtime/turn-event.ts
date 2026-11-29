@@ -1,3 +1,5 @@
+import { isRecord } from "@jevguard/core";
+
 /** Execution lifecycle events the plugin subscribes to, in the 2.2.x `data` shape. */
 export const TURN_EVENT_TYPES = [
   "session.execution.started",
@@ -42,8 +44,4 @@ export function parseTurnEvent(event: unknown): TurnEvent | null {
     default:
       return null;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

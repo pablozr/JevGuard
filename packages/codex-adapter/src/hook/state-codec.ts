@@ -1,3 +1,4 @@
+import { isRecord } from "./is-record";
 import type { CodexSessionState, CodexStateLine, CodexTaintReason, CodexUnitState } from "./types";
 
 /**
@@ -19,10 +20,6 @@ const TAINTS: readonly CodexTaintReason[] = [
   "PAYLOAD_UNREADABLE",
   "STATE_DAMAGED",
 ];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isText(value: unknown): value is string {
   return typeof value === "string" && value !== "";

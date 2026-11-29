@@ -1,3 +1,4 @@
+import { isRecord } from "../json/is-record";
 import {
   DEFAULT_REMEDIATION_CONFIG,
   type ProposalTrigger,
@@ -115,10 +116,6 @@ function readProposeOn(value: unknown): readonly ProposalTrigger[] | null {
 
 function hasUnknownKey(record: Record<string, unknown>): boolean {
   return Object.keys(record).some((key) => !KNOWN_KEYS.has(key));
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function valid(config: RemediationConfig): RemediationConfigResult {

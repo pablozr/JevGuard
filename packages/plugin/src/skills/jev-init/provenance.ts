@@ -1,5 +1,5 @@
 import type { RuleSeverity } from "@jevguard/core";
-import { checkFilePath, DEFAULT_EVIDENCE_POLICY } from "@jevguard/core";
+import { checkFilePath, DEFAULT_EVIDENCE_POLICY, isRecord } from "@jevguard/core";
 import { parsePolicyConfig } from "@jevguard/node-infra/policy";
 import type {
   ProvenanceEntry,
@@ -27,8 +27,6 @@ const MINIMUM_INFERRED_EVIDENCE = 2;
  * and hooks; a reference to `.git/config` or any other `.git` path is rejected here.
  */
 const DENIED_EVIDENCE_SEGMENTS: ReadonlySet<string> = new Set([".git"]);
-
-type UnknownRecord = Record<string, unknown>;
 
 type ManifestExtraction =
   | { readonly status: "ok"; readonly yaml: string }
@@ -299,10 +297,6 @@ function isSafeEvidencePath(path: string): boolean {
   const safety = checkFilePath(path, DEFAULT_EVIDENCE_POLICY);
 
   return safety.allowed || safety.reason !== "DENIED_SENSITIVE_PATH";
-}
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function extractionFailure(code: ProvenanceValidationCode): ManifestExtraction {
