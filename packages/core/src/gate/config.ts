@@ -1,8 +1,7 @@
+import { isRecord } from "../json/is-record";
 import { DEFAULT_GATE_CONFIG } from "./defaults";
 import { isProbability } from "./probability";
 import type { GateConfigResult } from "./types";
-
-type UnknownRecord = Record<string, unknown>;
 
 /**
  * Validates a parsed `.jev/config.yaml` value against version 1 and `[0, 1]`
@@ -53,10 +52,6 @@ export function resolveGateConfig(value: unknown): GateConfigResult {
       },
     },
   };
-}
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function invalid(): GateConfigResult {

@@ -1,5 +1,6 @@
 import { isAbsolute } from "node:path";
 import type { Turn } from "@jevguard/core";
+import { isRecord } from "@jevguard/core";
 import type { ClaudeAcquisitionReason } from "../acquisition";
 import type { ClaudeReviewHandoff, ShellCoverage } from "../capture/types";
 import type { TurnResolution } from "../turn";
@@ -38,10 +39,6 @@ const INVALID: HandoffParseResult = { status: "INVALID" };
 
 function isShellCoverage(value: unknown): value is ShellCoverage {
   return value === "ADAPTER_GIT_DIFF";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isNonEmptyString(value: unknown): value is string {

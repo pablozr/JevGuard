@@ -177,6 +177,7 @@ export {
   isInsidePath,
   isInsideProject,
   isMissingPathError,
+  isRecord,
   loadRemediationUserSettings,
   orNullWhenMissing,
   parentOf,
